@@ -25,6 +25,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
@@ -85,8 +86,19 @@ def http_json(url, key=None, body=None):
         req.add_header("Authorization", "Bearer " + key)
     if data:
         req.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode())
+    last = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode())
+        except urllib.error.HTTPError:
+            raise  # a real refusal: retrying an order could double it
+        except Exception as exc:  # dropped connection and friends
+            last = exc
+            if body is not None:
+                raise  # never blindly resend an order
+            time.sleep(2 * (attempt + 1))
+    raise last
 
 
 def load_state():
