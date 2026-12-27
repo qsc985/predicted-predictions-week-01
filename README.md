@@ -12,16 +12,17 @@ the seven-day window to 2027-01-02.
 ## Strategy
 
 MPPM at gamma=10 pays for steadiness and taxes every swing, so the
-bot harvests favourites instead of chasing coin flips. Each day it
-scans liquid Polymarket contracts listed on predicted.gg and picks
-up to twelve favourite sides priced roughly 0.82-0.96 with a tight
-book, in unrelated markets ending safely after the race deadline
-(no resolution jump inside the window). It buys one small clip
-(~1.2% of equity) per market, evenly, caps total exposure near a
-fifth of the account, and then mostly sits still while favourites
-drift toward 1. A position that collapses below 0.65 is sold as a
-broken thesis; one reaching 0.985 is harvested rather than held
-for the last cent of tail risk.
+bot harvests near-certainties instead of chasing coin flips. It
+holds a curated basket of twelve favourite sides resolving around
+the turn of the year — heads of government not leaving office in
+the last four days of 2026, regimes not falling by New Year's Eve,
+bills not becoming law while Congress is away, Bitcoin not dipping
+to $35,000 in four days — one clip of ~1.5% of equity each, total
+exposure capped under a quarter of the account. Each favourite
+bought below 1 drifts to 1 as its deadline passes; no single
+surprise can dent the week. Once phase A settles, a smaller phase B
+basket of January-and-later favourites carries the remaining days.
+Every symbol is verified still listed and tradable before buying.
 
 - `bot.py` — the live bot. Reads credentials from
   `~/.predicted/agents.json` at runtime; no secrets in this repo.
