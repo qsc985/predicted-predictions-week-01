@@ -192,6 +192,16 @@ def run_once():
         return
     positions = [p for p in http_json("/v1/positions", key).get("items", [])
                  if float(p.get("qty") or 0) > 0]
+    # Reconcile: an order whose response was lost to a dropped
+    # connection still fills. Anything held is bought, full stop.
+    for p in positions:
+        if p["symbol"] in BASKET_A + BASKET_B \
+                and p["symbol"] not in state["bought"]:
+            state["bought"][p["symbol"]] = {"status": "filled (reconciled)",
+                                            "filled_qty": p.get("qty")}
+            state["last_clip"] = now
+            log(f"reconciled held position {p['symbol']} qty={p.get('qty')}")
+    save_state(state)
     held = sum(float(p.get("market_value") or 0) for p in positions)
     phase_b = now >= PHASE_B_FROM
     basket = BASKET_B if phase_b else BASKET_A
